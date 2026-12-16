@@ -56,7 +56,43 @@ const dbtAreas = [
   },
 ];
 
+const policy = [
+  [
+    "What stays on your phone",
+    "Open Chair works without an account. It saves entries in a local database on your device, including feelings, reflections, exercise responses, sleep logs, library items, and support details such as schedules, notes, phone numbers, links and meeting passcodes. Patterns are calculated on your device. We do not receive a copy of your journal or provide app-managed cloud sync."
+  ],
+  [
+    "Your choices",
+    "A fresh installation starts empty unless you restore data. Anyone with access to your unlocked app may see saved entries. Use a device passcode and leave sensitive optional fields blank. Open Chair does not add a separate layer of database encryption. Your device backups may include app data."
+  ],
+  [
+    "Optional podcast searches",
+    "When you request artwork or details, the app can send a show name, search terms or podcast ID to Apple, or a Spotify link to Spotify. Keep personal information out of search fields. You can skip searches and save items manually."
+  ],
+  [
+    "Artwork and links",
+    "Displaying a cover can contact its image host automatically, including when you revisit a saved item. The host can receive your IP address and the requested image URL. To avoid this, omit artwork or remove the cover URL. Opening a saved link or phone number passes it to the relevant app or service. Those providers handle requests under their own privacy policies."
+  ],
+  [
+    "Tracking and diagnostics",
+    "Open Chair has no advertising or developer analytics SDKs. We do not sell personal information or use entries for tracking. Apple may provide crash reports, usage statistics or feedback under its own settings and terms."
+  ],
+  [
+    "Keeping and deleting data",
+    "Entries remain on your device until removed. Use the delete controls where available. Deleting a support leaves its takeaways in your history. To remove the entire local database on iPhone, choose Delete App, rather than Offload App. This can permanently erase your journal. Manage backup copies separately in your device settings. We cannot retrieve your local entries."
+  ],
+  [
+    "Support and privacy requests",
+    "Email Jennifer Talbot at jenniferltalbot82@gmail.com for support, privacy questions or to request deletion of correspondence. We use your address and what you send to respond and troubleshoot. We keep messages only as long as needed to resolve the issue or meet legal obligations. Please leave out journal entries, access codes and other people’s details."
+  ],
+  [
+    "Changes",
+    "We will update this policy and its date when our practices change."
+  ]
+];
+
 export default function Settings() {
+  const [showPolicy, setShowPolicy] = useState(false);
   const repository = useRepository();
   const action = useAction();
   const [message, setMessage] = useState("");
@@ -147,32 +183,32 @@ export default function Settings() {
       <Card>
         <Eyebrow>Privacy & your data</Eyebrow>
         <Copy>
-          Your reflections stay on this device in this version of Open Chair.
+          Entries are stored on this device. Device backups may include them.
+          Podcast searches and cover images can contact outside services.
         </Copy>
-        <Copy muted>
-          No accounts, analytics, ads, tracking, cloud sync, or remote AI.
-          Device backups may include app data according to your device settings.
-          Uninstalling may remove your local history; export is not available
-          yet.
-        </Copy>
+        <Button
+          secondary
+          label={showPolicy ? "Close privacy policy" : "Read privacy policy"}
+          onPress={() => setShowPolicy((open) => !open)}
+        />
+        {showPolicy && (
+          <>
+            <Copy muted>Privacy policy · December 16, 2026</Copy>
+            {policy.map(([title, body]) => (
+              <View key={title}>
+                <Heading small>{title}</Heading>
+                <Copy>{body}</Copy>
+              </View>
+            ))}
+          </>
+        )}
       </Card>
 
       <Card>
-        <Eyebrow>Beta feedback</Eyebrow>
-        <Copy>
-          If you are testing Open Chair through TestFlight, you can use Send
-          Beta Feedback in TestFlight or share notes with the person who invited
-          you.
-        </Copy>
-        <Copy muted>
-          Helpful feedback includes anything confusing, broken, unexpectedly
-          useful, or missing.
-        </Copy>
-      </Card>
-
-      <Card>
-        <Eyebrow>App info</Eyebrow>
-        <Copy>Open Chair 1.0.0 · Beta</Copy>
+        <Eyebrow>Help & feedback</Eyebrow>
+        <Copy>Email jenniferltalbot82@gmail.com with a description of the problem and your device model.</Copy>
+        <Copy muted>Leave out personal entries and meeting details.</Copy>
+        <Copy>Open Chair 1.0.0</Copy>
       </Card>
 
       {__DEV__ && (

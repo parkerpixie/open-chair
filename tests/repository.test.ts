@@ -46,6 +46,28 @@ describe("SQLite repositories", () => {
     await migrate(db);
     repository = new Repository(db);
   });
+
+  it("starts with no personal records and keeps saved supports isolated between installs", async () => {
+    vi.stubGlobal("__DEV__", false);
+    const tables = sql.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
+    ).all();
+    for (const { name } of tables) {
+      expect(sql.prepare(`SELECT * FROM "${name}" LIMIT 1`).get()).toBeUndefined();
+    }
+    const saved = { ...newSupport(), name: "Community class", weekdays: [2] };
+    await repository.saveSupport(saved);
+    await migrate(db);
+    expect((await repository.supports()).map((s) => s.name)).toEqual([saved.name]);
+    const fresh = new DatabaseSync(":memory:");
+    try {
+      const other = adapter(fresh);
+      await migrate(other);
+      expect(await new Repository(other).supports()).toEqual([]);
+    } finally {
+      fresh.close();
+    }
+  });
   afterEach(() => {
     sql.close();
     vi.unstubAllGlobals();
