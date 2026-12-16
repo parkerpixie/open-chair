@@ -83,7 +83,7 @@ const policy = [
   ],
   [
     "Support and privacy requests",
-    "Email Jennifer Talbot at jenniferltalbot82@gmail.com for support, privacy questions or to request deletion of correspondence. We use your address and what you send to respond and troubleshoot. We keep messages only as long as needed to resolve the issue or meet legal obligations. Please leave out journal entries, access codes and other people’s details."
+    "Email Jennifer Talbot at capyqueue@gmail.com for support, privacy questions or to request deletion of correspondence. We use your address and what you send to respond and troubleshoot. We keep messages only as long as needed to resolve the issue or meet legal obligations. Please leave out journal entries, access codes and other people’s details."
   ],
   [
     "Changes",
@@ -206,7 +206,7 @@ export default function Settings() {
 
       <Card>
         <Eyebrow>Help & feedback</Eyebrow>
-        <Copy>Email jenniferltalbot82@gmail.com with a description of the problem and your device model.</Copy>
+        <Copy>Email capyqueue@gmail.com with a description of the problem and your device model.</Copy>
         <Copy muted>Leave out personal entries and meeting details.</Copy>
         <Copy>Open Chair 1.0.0</Copy>
       </Card>
