@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   testflight:
-    if: github.event.created && github.repository == 'parkerpixie/open-chair'
+    if: github.event.before == '657dd8ef85032dd0d821e5aa48dee3d4a824ace1' && github.repository == 'parkerpixie/open-chair'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
