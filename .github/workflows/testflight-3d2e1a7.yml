@@ -1,0 +1,32 @@
+name: Open Chair iOS delivery 3d2e1a7
+on:
+  push:
+    branches: [release/testflight-3d2e1a7]
+permissions:
+  contents: read
+jobs:
+  testflight:
+    if: github.event.created && github.repository == 'parkerpixie/open-chair'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Confirm Expo is connected
+        env:
+          CONNECTED: ${{ secrets.EXPO_TOKEN != '' }}
+        run: |
+          if [ "$CONNECTED" != true ]; then
+            echo "::error::Expo is not connected to this repository. No build started."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: 3d2e1a779f3fe3ecffc405e81c465aec0ca343d5
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Build iOS and submit to TestFlight
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx --yes eas-cli@latest build --platform ios --profile production --non-interactive --auto-submit
