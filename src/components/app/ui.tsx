@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import {
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -60,7 +61,11 @@ export function Screen({
               accessibilityLabel="Open Chair, go to Today"
               style={({ pressed }) => [s.brandIdentity, pressed && { opacity: 0.7 }]}
             >
-              <View style={s.brandSymbol}><Text style={s.brandSymbolText}>✳</Text></View>
+              <Image
+                source={require("../../../assets/images/OpenChairAppIcon.png")}
+                style={s.brandSymbol}
+                accessible={false}
+              />
               <View style={s.brandText}>
                 <Text style={s.brandTitle}>Open Chair</Text>
                 <Text style={s.brandTagline}>A kinder place to be you</Text>
@@ -257,11 +262,7 @@ export const s = StyleSheet.create({
     justifyContent: "space-between",
   },
   brandIdentity: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 12 },
-  brandSymbol: {
-    width: 45, height: 45, borderRadius: 15, backgroundColor: c.tint,
-    justifyContent: "center", alignItems: "center",
-  },
-  brandSymbolText: { color: c.primary, fontSize: 30, fontWeight: "600" },
+  brandSymbol: { width: 45, height: 45, borderRadius: 9 },
   brandText: { flexShrink: 1 },
   brandTitle: { color: c.ink, fontSize: 24, lineHeight: 28, fontWeight: "700", letterSpacing: -0.6 },
   brandTagline: { color: c.muted, fontSize: 11, lineHeight: 16 },

@@ -102,7 +102,7 @@ export default function SleepScreen() {
   return <Screen>
     <Eyebrow>Sleep journal</Eyebrow>
     <Heading>Let the night tell its story.</Heading>
-    <Copy muted>John’s manual-clock approach, made for Open Chair. No timer to remember at 2 AM. Log the times you slept whenever you can.</Copy>
+    <Copy muted>Set the clocks to when you fell asleep and woke up. If you woke during the night, save each stretch separately.</Copy>
     {!draft && <Card tinted>
       <Heading small>Night starting</Heading>
       <Copy>{displayDate(nightDate)}</Copy>
@@ -159,7 +159,7 @@ export default function SleepScreen() {
     {resource.loading&&<Loading/>}
     <ErrorMessage message={resource.error}/>
     {resource.error&&<Button secondary label="Retry loading" onPress={()=>void resource.reload()}/>}
-    <Copy muted>Saved privately on this device. Keep Open Chair installed: deleting the app may delete this journal until backup/export is added.</Copy>
+    <Copy muted>Your sleep journal is saved on this device. Deleting the app may erase your entries.</Copy>
   </Screen>;
 }
 const styles=StyleSheet.create({

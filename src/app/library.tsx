@@ -45,7 +45,7 @@ function Art({ item, size = 68 }: { item: LibraryItem; size?: number }) {
     return (
       <View style={[styles.artPlaceholder, { width: size, height: size }]}>
         <Text style={{ color: c.primary, fontSize: size > 70 ? 35 : 25 }}>
-          {item.kind === "podcast" ? "♫" : item.kind === "reflection" ? "✎" : "✳"}
+          {item.kind === "podcast" ? "♫" : item.kind === "reflection" ? "✎" : "✧"}
         </Text>
       </View>
     );

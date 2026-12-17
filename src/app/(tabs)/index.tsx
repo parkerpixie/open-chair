@@ -53,7 +53,7 @@ const shortcuts: {
 }[] = [
   { title: "How I feel", description: "Name what's here", glyph: "♡", action: () => router.navigate("/check-in") },
   { title: "My Days", description: "Your story so far", glyph: "▦", action: () => router.navigate("/my-days") },
-  { title: "My Toolbox", description: "Skills for this moment", glyph: "✳", action: () => router.navigate("/tools") },
+  { title: "My Toolbox", description: "Skills for this moment", glyph: "✧", action: () => router.navigate("/tools") },
   { title: "My Supports", description: "People and meetings", glyph: "♧", action: () => router.navigate("/supports") },
   { title: "Explore patterns", description: "What you may notice", glyph: "◈", action: () => router.push("/patterns") },
   { title: "My Library", description: "Podcasts and reflections", glyph: "♫", action: () => router.push("/library") },
@@ -196,7 +196,7 @@ export default function TodayScreen() {
       <View style={styles.endCard}>
         <Text style={styles.endTitle}>A little care goes a long way.</Text>
         <Text style={styles.endBody}>
-          Sleep is ready to track now. Food, movement and body check-ins are part of our next build.
+          Open My Sleep to record your night, even if you woke up more than once.
         </Text>
         <Text style={styles.endBody}>
           {checkIns.length ? `You've checked in ${checkIns.length} time${checkIns.length === 1 ? "" : "s"} today.` : "You don't have to check in to be welcome here."}
