@@ -22,6 +22,7 @@ import {
 } from "./calendar";
 import { activitiesForDay } from "./timeline";
 import { MonthCalendar } from "./MonthCalendar";
+import { DailyMoments, isMoment } from "./DailyMoments";
 import { DayTimeline } from "./DayTimeline";
 
 function CalendarActivity({
@@ -94,9 +95,12 @@ function DaySleep({ date }: { date: string }) {
   </Card>;
 }
 
-function SelectedDay({ date }: { date: string }) {
+function SelectedDay({ date, changed }: { date: string; changed: () => void }) {
   const repository = useRepository();
   const resource = useResource(() => repository.history(date, date));
+  const entries = resource.data ? activitiesForDay(resource.data, date).filter(
+    entry => entry.kind !== "reflection" || !isMoment(entry.record)
+  ) : [];
   return (
     <>
       <Heading small>{dayTitle(date)}</Heading>
@@ -113,7 +117,13 @@ function SelectedDay({ date }: { date: string }) {
         </>
       ) : (
         resource.data && (
-          <DayTimeline entries={activitiesForDay(resource.data, date)} />
+          <>
+            {date <= localDateKey() && <DailyMoments day={date}
+              records={resource.data.reflections}
+              refresh={async () => { changed(); await resource.reload(); }} />}
+            {(entries.length > 0 || !resource.data.reflections.some(isMoment)) &&
+              <DayTimeline entries={entries} />}
+          </>
         )
       )}
     </>
@@ -122,6 +132,7 @@ function SelectedDay({ date }: { date: string }) {
 export function MyDaysScreen() {
   const [selected, setSelected] = useState(() => localDateKey());
   const month = monthStart(selected);
+  const [revision, setRevision] = useState(0);
   return (
     <Screen>
       <Heading>My Days</Heading>
@@ -129,7 +140,7 @@ export function MyDaysScreen() {
         A place for what you’ve noticed, tried, and wanted to keep.
       </Copy>
       <CalendarActivity
-        key={month}
+        key={month + ":" + revision}
         month={month}
         selected={selected}
         onSelect={setSelected}
@@ -142,7 +153,7 @@ export function MyDaysScreen() {
       />
       {/* Key each request to its calendar date so an older response or error cannot appear under a new heading. */}
       <DaySleep key={"sleep-"+selected} date={selected} />
-      <SelectedDay key={selected} date={selected} />
+      <SelectedDay key={selected} date={selected} changed={() => setRevision(n => n + 1)} />
       <Button secondary label="☾ Open my sleep journal" onPress={() => router.push("/sleep")} />
       <Button
         secondary

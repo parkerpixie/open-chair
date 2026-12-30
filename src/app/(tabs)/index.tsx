@@ -10,6 +10,8 @@ import { useAction, useResource } from "../../lib/hooks";
 import { addDays, displayDate, localDateKey } from "../../lib/dates";
 import { scheduledForDate, upcoming } from "../../features/supports/schedule";
 
+import { DailyMoments } from "../../features/my-days/DailyMoments";
+
 const reflections = [
   {
     title: "You can begin again without starting over.",
@@ -142,6 +144,9 @@ export default function TodayScreen() {
           <Text style={styles.meetingLinkText}>See all my supports  →</Text>
         </Pressable>
       </View>
+
+      {history && <DailyMoments key={today} day={today}
+        records={history.reflections} refresh={resource.reload} />}
 
       <View style={styles.reflectionCard}>
         <View style={styles.overlineRow}>

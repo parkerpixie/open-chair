@@ -2,7 +2,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Database, Connection } from "../src/db/database";
-import { migrate, schemaV1 } from "../src/db/migrations";
+import { migrate, schemaV1, schemaV2, schemaV3, schemaV4 } from "../src/db/migrations";
 import { Repository, newSupport, newLibraryItem } from "../src/db/repository";
 import { feelings } from "../src/features/check-in/catalog";
 import { localDateKey, addDays } from "../src/lib/dates";
@@ -78,7 +78,7 @@ describe("SQLite repositories", () => {
     const h = await repository.history(today, today);
     expect(h.checkIns[0].feelings).toHaveLength(2);
     expect(h.checkIns[0].note).toBe("A note");
-    expect(sql.prepare("PRAGMA user_version").get()?.user_version).toBe(4);
+    expect(sql.prepare("PRAGMA user_version").get()?.user_version).toBe(5);
   });
   it("rolls back the entire check-in if a child insert fails", async () => {
     sql.exec(
@@ -201,7 +201,7 @@ describe("SQLite repositories", () => {
     const day = await repository.history("2026-09-01", "2026-09-01");
     expect(day.checkIns).toHaveLength(2);
     expect(day.checkIns.map((c) => c.note).sort()).toEqual(["First", "Second"]);
-    expect(sql.prepare("PRAGMA user_version").get()?.user_version).toBe(4);
+    expect(sql.prepare("PRAGMA user_version").get()?.user_version).toBe(5);
   });
   it("does not mark scheduled supports as activity and returns empty history for empty days", async () => {
     await repository.saveSupport({
@@ -256,6 +256,24 @@ describe("SQLite repositories", () => {
     expect((await repository.history(today, today)).checkIns).toHaveLength(1);
   });
 
+  it("preserves version 4 journal entries alongside new gold stars", async () => {
+    const old = new DatabaseSync(":memory:");
+    try {
+      old.exec(schemaV1 + schemaV2 + schemaV3 + schemaV4 + "PRAGMA user_version = 4;");
+      old.prepare("INSERT INTO reflections VALUES (?,?,?,?,?)").run(
+        "old", today, new Date().toISOString(), "My journal", 0
+      );
+      const db = adapter(old);
+      await migrate(db);
+      const repo = new Repository(db);
+      await repo.saveMoment("star", "I showed up", today);
+      await migrate(db);
+      const { reflections } = await repo.history(today, today);
+      expect(reflections).toHaveLength(2);
+      expect(reflections.find(r => r.id === "old")).toMatchObject({ kind: "journal", text: "My journal" });
+    } finally { old.close(); }
+  });
+
   it("upgrades existing version 1 journals and meeting records without deleting them", async () => {
     const oldSql = new DatabaseSync(":memory:");
     try {
@@ -273,7 +291,7 @@ describe("SQLite repositories", () => {
       const upgradedDb = adapter(oldSql);
       await migrate(upgradedDb);
       const upgradedRepo = new Repository(upgradedDb);
-      expect(oldSql.prepare("PRAGMA user_version").get()?.user_version).toBe(4);
+      expect(oldSql.prepare("PRAGMA user_version").get()?.user_version).toBe(5);
       expect((await upgradedRepo.supports())[0].name).toBe("Tuesday meeting");
       expect((await upgradedRepo.history("2026-11-17", "2026-11-17")).reflections[0].text).toBe("Don't lose this.");
       expect(await upgradedRepo.libraryItems()).toEqual([]);

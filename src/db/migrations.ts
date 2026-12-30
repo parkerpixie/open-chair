@@ -65,7 +65,7 @@ export async function migrate(db: Database) {
     const version = await tx.getFirstAsync<{ user_version: number }>(
       "PRAGMA user_version",
     );
-    if ((version?.user_version ?? 0) > 4)
+    if ((version?.user_version ?? 0) > 5)
       throw new Error("This database needs a newer version of Open Chair.");
     if (!version?.user_version) {
       await tx.execAsync(schemaV1);
@@ -82,6 +82,11 @@ export async function migrate(db: Database) {
     if ((version?.user_version ?? 0) < 4) {
       await tx.execAsync(schemaV4);
       await tx.execAsync("PRAGMA user_version = 4");
+    }
+    if ((version?.user_version ?? 0) < 5) {
+      await tx.execAsync(`ALTER TABLE reflections ADD COLUMN kind TEXT NOT NULL
+        DEFAULT 'journal' CHECK(kind IN ('journal','star','gratitude'));`);
+      await tx.execAsync("PRAGMA user_version = 5");
     }
   });
 }

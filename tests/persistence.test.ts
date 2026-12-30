@@ -71,6 +71,31 @@ describe("isolated SQLite connections and disk persistence", () => {
     expect(history.checkIns[0].feelings).toHaveLength(2);
     expect(history.reflections[0].text).toBe("A persisted reflection");
   });
+  it("keeps daily stars and gratitude separate across restarts and edits", async () => {
+    const db = await openLocalDatabase();
+    await migrate(db);
+    const repo = new Repository(db);
+    const day = "2025-01-01";
+    await repo.saveMoment("star", "Rested", day);
+    await repo.saveMoment("star", "Called a friend", day);
+    await repo.saveMoment("gratitude", "Coffee", day);
+    await expect(repo.saveMoment("star", "   ", day)).rejects.toThrow();
+    for (const handle of handles) handle.close();
+    handles = [];
+    const reopened = await openLocalDatabase();
+    await migrate(reopened);
+    const reader = new Repository(reopened);
+    const rows = (await reader.history(day, day)).reflections;
+    expect(rows.filter(r => r.kind === "star")).toHaveLength(2);
+    expect(await reader.activityDates(day, "2025-01-02")).toEqual([day]);
+    const thanks = rows.find(r => r.kind === "gratitude")!;
+    expect(thanks.text).toBe("Coffee");
+    await reader.saveMoment("gratitude", "Hot coffee", day, thanks.id);
+    await reader.deleteReflection(rows.find(r => r.kind === "star")!.id);
+    const after = (await reader.history(day, day)).reflections;
+    expect(after).toHaveLength(2);
+    expect(after.find(r => r.id === thanks.id)?.text).toBe("Hot coffee");
+  });
   it("enables foreign keys on transaction connections before BEGIN", async () => {
     const db = await openLocalDatabase();
     await migrate(db);
@@ -98,7 +123,7 @@ describe("isolated SQLite connections and disk persistence", () => {
     await expect(
       db.transaction(async (tx) => {
         await tx.runAsync(
-          "INSERT INTO reflections VALUES ('test','2026-09-27','stamp','Example',0)",
+          "INSERT INTO reflections VALUES ('test','2026-09-27','stamp','Example',0,'journal')",
         );
         throw new Error("abort");
       }),

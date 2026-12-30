@@ -9,6 +9,7 @@ import type {
   CheckIn,
   History,
   LibraryItem,
+  MomentKind,
   Reflection,
   Support,
   Takeaway,
@@ -124,13 +125,29 @@ export class Repository {
   }
   async saveReflection(text: string, date = new Date(), demo = 0) {
     await this.db.runAsync(
-      "INSERT INTO reflections VALUES (?,?,?,?,?)",
+      "INSERT INTO reflections (id,local_date,created_at,text,demo) VALUES (?,?,?,?,?)",
       id(),
       localDateKey(date),
       date.toISOString(),
       requiredText(text, 500),
       demo,
     );
+  }
+  async saveMoment(kind: MomentKind, text: string, day: string, key?: string) {
+    if (compareDates(day, localDateKey()) > 0)
+      throw new Error("Choose today or an earlier day.");
+    const value = requiredText(text, 500);
+    if (key) {
+      await this.db.runAsync(
+        "UPDATE reflections SET text=? WHERE id=? AND kind=? AND local_date=?",
+        value, key, kind, day,
+      );
+    } else {
+      await this.db.runAsync(
+        "INSERT INTO reflections (id,local_date,created_at,text,kind) VALUES (?,?,?,?,?)",
+        id(), day, new Date().toISOString(), value, kind,
+      );
+    }
   }
   async deleteReflection(key: string) {
     await this.db.runAsync("DELETE FROM reflections WHERE id=?", key);

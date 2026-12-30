@@ -10,7 +10,9 @@ export interface CheckIn extends Dated {
   note: string;
   feelings: Feeling[];
 }
+export type MomentKind = "star" | "gratitude";
 export interface Reflection extends Dated {
+  kind?: MomentKind | "journal";
   text: string;
 }
 export interface ToolSession extends Dated {
